@@ -1,0 +1,65 @@
+# Panchroma PLA (Polymaker) — PrusaSlicer 3.0
+#
+# Only two classes of value are written here:
+#   1. vendor data  (from Polymaker's published spec / measured spool)
+#   2. calibrated   (per the hyiger Calibration Guide)
+# Everything else is inherited from Generic PLA's own parents, which is the
+# base these profiles were originally built on.
+
+kind: filament
+inherits:
+- '*PLA*'
+- '*genericpla_P_ADVANCE_PLA*'
+name: Panchroma PLA
+id: Panchroma PLA
+# C1 0.4 (standard flow)
+# MK4S family 0.4 (standard and high flow)
+condition: ((printer.base_model == "COREONE" and tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow) or (printer.model=~/(MK4S|MK3.9S)/ and tool.nozzle_diameter == 0.4))
+values:
+  # --- vendor data ---
+  filament_vendor: Polymaker
+  filament_density: 1.32
+  filament_cost: 25.4
+  filament_colour: '#FF8000'
+  filament_spool_weight: 145
+  # --- vendor: direct-drive retraction (both printers are direct drive) ---
+  retract_length: 1
+  retract_speed: 20
+  # --- calibrated: nozzle temperature ---
+  temperature: 210
+variants:
+## C1
+- condition: printer.base_model == "COREONE"
+  values:
+    # calibrated
+    extrusion_multiplier: 1.05
+  variants:
+  # C1 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    values:
+      # calibrated
+      filament_max_volumetric_speed: 20
+  # END
+  - name: '*quit*'
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  values:
+    # calibrated
+    extrusion_multiplier: 1
+  variants:
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      values:
+        # calibrated
+        filament_max_volumetric_speed: 27
+    # MK4S 0.4 standard: no condition, so it catches any non-HF 0.4 nozzle.
+    # Must stay the last variant here. Values are from the C1 0.4 calibration
+    # (same hotend, heater and standard nozzle). Cooling stays inherited.
+    - values:
+        extrusion_multiplier: 1.05
+        filament_max_volumetric_speed: 20
+  # END
+  - name: '*quit*'

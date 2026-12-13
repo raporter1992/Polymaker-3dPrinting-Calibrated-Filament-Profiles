@@ -1,0 +1,54 @@
+# Polymaker PETG — PrusaSlicer 3.0
+# Explicit values are vendor data or calibrated only; all else inherited.
+
+kind: filament
+inherits:
+- '*PET*'
+name: Polymaker PETG
+id: Polymaker PETG
+# C1 0.4 (standard flow)
+# MK4S family 0.4 (standard and high flow)
+condition: ((printer.base_model == "COREONE" and tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow) or (printer.model=~/(MK4S|MK3.9S)/ and tool.nozzle_diameter == 0.4))
+values:
+  # --- vendor data ---
+  filament_vendor: Polymaker
+  filament_density: 1.3
+  filament_cost: 27.82
+  filament_colour: '#FF8000'
+  filament_spool_weight: 145
+  retract_length: 1
+  retract_speed: 20
+  # --- calibrated ---
+  temperature: 240
+variants:
+## C1
+- condition: printer.base_model == "COREONE"
+  values:
+    extrusion_multiplier: 1.02
+  variants:
+  # C1 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    values:
+      filament_max_volumetric_speed: 20
+  # END
+  - name: '*quit*'
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  values:
+    extrusion_multiplier: 1
+  variants:
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      values:
+        filament_max_volumetric_speed: 25
+    # MK4S 0.4 standard: no condition, so it catches any non-HF 0.4 nozzle.
+    # Must stay the last variant here. Values are from the C1 0.4 calibration
+    # (same hotend, heater and standard nozzle). Cooling stays inherited.
+    - values:
+        extrusion_multiplier: 1.02
+        filament_max_volumetric_speed: 20
+  # END
+  - name: '*quit*'
