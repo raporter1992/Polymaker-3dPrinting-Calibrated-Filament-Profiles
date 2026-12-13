@@ -7,7 +7,37 @@
 
 ## What's different from the 2.x profiles
 
-PrusaSlicer 3.0 replaces the old `.ini` preset files with a YAML format. A single 3.0 filament file covers several printers and nozzles at once, using conditions and variants, so there is one file per filament instead of one file per printer/nozzle/filament combination.
+PrusaSlicer 3.0 replaces the old `.ini` preset files with a new YAML format, and the biggest change is that **one filament profile can now support multiple printers and nozzles in a single file**.
+
+**In PrusaSlicer 2.x**, a filament profile applies to one printer/nozzle combination. Calibrating the same filament on a Core One 0.4 and an MK4S HF0.4 meant two separate `.ini` files. That's why the 2.x profiles in this repository are split into `/<Printer>/<Nozzle>/<Filament>/` folders.
+
+**In PrusaSlicer 3.0**, a single filament file can hold settings for every printer and nozzle it supports. It does this with three parts:
+
+- **`condition`** at the top of the file lists which printers and nozzles the profile is available for. On any other printer or nozzle, the profile doesn't appear.
+- **`values`** at the top level are shared by every supported printer and nozzle (for example density, cost, spool weight and retraction).
+- **`variants`** are nested blocks, each with its own `condition`, that override values for a specific printer, then for a specific nozzle on that printer. PrusaSlicer picks the variant that matches the printer and nozzle you have selected.
+
+Simplified example from the Panchroma PLA profile:
+
+```
+values:                                # shared by all printers/nozzles
+  filament_density: 1.32
+variants:
+- condition: printer.base_model == "COREONE"
+  variants:
+  - condition: tool.nozzle_diameter == 0.4
+    values:
+      filament_max_volumetric_speed: 20  # Core One 0.4 only
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  variants:
+  - condition: tool.nozzle_diameter == 0.4
+    variants:
+    - condition: tool.nozzle_high_flow
+      values:
+        filament_max_volumetric_speed: 27  # MK4S HF0.4 only
+```
+
+So in this folder there is **one file per filament** that covers the Core One and the MK4S, instead of one file per printer/nozzle/filament combination. In PrusaSlicer 3.0 you install one file and select your printer and nozzle as usual, and the correct calibrated values are applied automatically.
 
 Each file only sets two kinds of values explicitly:
 
