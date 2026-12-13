@@ -4,6 +4,8 @@
 
 
 
+> **PrusaSlicer 3.0 users:** profiles in the new 3.0 YAML format are in the [`PrusaSlicer-3.0/`](PrusaSlicer-3.0) folder. PrusaSlicer 3.0 is currently a preview release. All other profiles in this repository (`Core-One/` and `MK4S/`) are `.ini` files for **PrusaSlicer 2.x**.
+
 ## Purpose
 
 This repository contains PrusaSlicer filament profiles for **Polymaker** filaments — including filament under the **Panchroma** and **Fiberon** product lines — calibrated and validated on the printers and hardware configuration described below. Each profile has been tuned through a structured calibration process rather than derived from manufacturer defaults alone, with the goal of providing print-ready, dimensionally accurate, and visually consistent results out of the box.
@@ -104,6 +106,14 @@ For example:
 ```
 
 Each filament folder contains the calibrated `.ini` profile and a changelog for that specific printer/nozzle/filament combination. The corresponding `evidence/<Filament>/` folder holds the G-code and photo used to validate that profile version.
+
+The layout above applies to the PrusaSlicer 2.x `.ini` profiles. PrusaSlicer 3.0 profiles use a YAML format where one file covers all supported printers and nozzles, so they are organized by filament only:
+
+```
+/PrusaSlicer-3.0/<Filament>/<Filament>_PrusaSlicer-3.0_04mm_vX.yaml
+```
+
+See the [README in that folder](PrusaSlicer-3.0/README.md) for details.
 
 ---
 
